@@ -88,14 +88,20 @@ summary{cursor:pointer;font-weight:500;font-size:15px;color:#102027}
 .thanks .ok{width:72px;height:72px;border-radius:50%;background:#3F9DE4;color:#fff;display:grid;place-items:center}
 .secondary{cursor:pointer;margin-top:10px;min-height:52px;padding:12px 28px;border-radius:32px;border:1px solid #3F9DE4;background:#fff;font-weight:500;font-size:16px;color:#102027}
 footer{background:#102027;color:#d8d8d8}footer .wrap{padding-top:32px;padding-bottom:32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:14px}
+.switch{display:inline-flex;background:#f0f2f4;border-radius:32px;padding:4px;gap:4px}
+.switch a{text-decoration:none;font-size:14px;font-weight:500;color:#102027;padding:8px 18px;border-radius:32px;min-height:40px;display:inline-flex;align-items:center}
+.switch a[aria-current=page]{background:#102027;color:#fff}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <div class="brand"><img src="onoffice-logo.png" alt="onOffice – always on your side" style="height:48px;width:auto;display:block"><span class="divider"></span><span style="font-weight:500;color:#102027">Release-Feedback 2026</span></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+  <nav class="switch" aria-label="Ansicht wechseln"><a href="./" aria-current="page">Kundenansicht</a><a href="intern.html">Interne Auswertung</a></nav>
   <a class="pill-link" href="https://onoffice.com/blog/release/" target="_blank" rel="noopener">Alle Release-Beiträge
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+  </div>
 </div></header>
 
 <section class="hero"><div class="wrap">
