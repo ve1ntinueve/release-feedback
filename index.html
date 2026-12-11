@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release-Feedback 2026 – onOffice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f7;color:#333;font:16px/1.7 Rubik,Helvetica,Arial,sans-serif}
+a{color:#102027}a:hover{color:#3F9DE4}
+button,select,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #3F9DE4;outline-offset:2px}
+h1,h2,h3{color:#102027;margin:0;line-height:1.25;font-weight:600}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.pill-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 20px;border:1px solid #3F9DE4;border-radius:32px;text-decoration:none;font-size:14px;font-weight:500;color:#102027;background:#fff}
+header.top{background:#fff}
+header.top .wrap{min-height:90px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:18px}
+.wordmark{font-weight:600;font-size:26px;letter-spacing:-.01em;color:#102027}.wordmark span{color:#3F9DE4}
+.divider{width:1px;height:28px;background:#d8d8d8}
+.hero{background:#102027;color:#fff}
+.hero .wrap{padding-top:64px;padding-bottom:72px;display:flex;flex-wrap:wrap;align-items:center;gap:48px}
+.hero-main{flex:1 1 520px;display:flex;flex-direction:column;gap:20px}
+.badge{align-self:flex-start;background:#FEC600;color:#102027;font-size:14px;font-weight:500;border-radius:32px;padding:6px 16px;line-height:1.4}
+.hero h1{color:#fff;font-size:clamp(34px,5vw,56px);line-height:1.2}
+.hero p{margin:0;font-size:20px;font-weight:300;line-height:1.6;max-width:54ch}
+.steps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.steps li{display:flex;align-items:center;gap:10px;border-radius:32px;padding:6px 18px 6px 6px;font-size:15px;font-weight:500;line-height:1.4;border:1px solid rgba(255,255,255,.35)}
+.steps li span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;background:rgba(255,255,255,.18)}
+.steps li.done{background:rgba(255,255,255,.12);border-color:transparent}.steps li.done span{background:#FEC600;color:#102027}
+.steps li.active{background:#3F9DE4;border-color:#3F9DE4}.steps li.active span{background:#fff;color:#102027}
+.sum{flex:0 1 340px;background:#fff;color:#102027;border-radius:24px;overflow:hidden;box-shadow:0 0 24px rgba(16,32,39,.25)}
+.sum-head{background:#3F9DE4;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:20px}.sum-head small{font-size:14px;font-weight:500}
+.sum-body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:6px}
+.label{font-size:13px;font-weight:500;color:#6b6b6b;text-transform:uppercase;letter-spacing:.06em}
+.sum-topic{font-size:20px;font-weight:500;line-height:1.35}
+.sum-pick{border-top:1px solid #ececec;margin-top:10px;padding-top:14px;font-size:16px;font-weight:500;line-height:1.4}
+main.wrap{padding-top:64px;padding-bottom:80px;display:flex;flex-direction:column;gap:32px}
+.sec-head{display:flex;align-items:center;gap:14px}
+.num{width:36px;height:36px;flex:none;border-radius:50%;background:#102027;color:#fff;display:grid;place-items:center;font-weight:600;font-size:16px}
+.sec-head h2{font-size:30px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:24px}
+.tile{position:relative;overflow:hidden;cursor:pointer;text-align:left;min-height:184px;border-radius:16px;padding:0;border:3px solid transparent;background:#102027;color:#fff;line-height:1.35}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center}
+.tile .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,32,39,0) 25%,rgba(16,32,39,.92) 100%)}
+.tile .no{position:absolute;top:10px;right:10px;background:rgba(16,32,39,.75);font-size:12px;font-weight:500;border-radius:32px;padding:2px 9px}
+.tile .check{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;background:#3F9DE4;display:none;place-items:center}
+.tile[aria-pressed=true]{border-color:#3F9DE4}.tile[aria-pressed=true] .check{display:grid}
+.tile .txt{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px}
+.tile .m{font-size:20px;font-weight:500}.tile .t{font-size:13px}
+.card{background:#fff;border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:24px}
+@media(max-width:600px){.card{padding:24px}}
+.rel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:20px}
+.muted{color:#6b6b6b;margin:0}
+.chip{cursor:pointer;min-height:40px;border-radius:32px;padding:7px 16px;font-size:14px;line-height:1.4;color:#102027;background:#fff;border:1px solid #d8d8d8}
+.chip[aria-pressed=true]{background:#e3f1fc;border:2px solid #3F9DE4;font-weight:500}
+.chip.all{border:2px dashed #b8b8b8;font-size:15px;padding:8px 20px}.chip.all[aria-pressed=true]{border:2px dashed #3F9DE4}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 36px}
+.area h3{font-size:17px;font-weight:500;display:flex;align-items:center;gap:10px;margin-bottom:12px}.area h3::before{content:"";width:6px;height:18px;border-radius:3px;background:#3F9DE4}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.form{flex-direction:row;flex-wrap:wrap;gap:48px}
+.form-side{flex:1 1 300px;display:flex;flex-direction:column;gap:14px}
+.target{background:#f7f7f7;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:2px}
+.target b{font-size:19px;font-weight:500;color:#102027;line-height:1.4}
+.form-main{flex:2 1 460px;display:flex;flex-direction:column;gap:20px}
+.vote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vote button{cursor:pointer;min-height:64px;border-radius:32px;font-size:19px;font-weight:600;line-height:1.3;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid #d8d8d8;background:#fff;color:#102027}
+.vote .up[aria-pressed=true]{background:#3F9DE4;border-color:#3F9DE4;color:#fff}
+.vote .down[aria-pressed=true]{background:#d63637;border-color:#d63637;color:#fff}
+@media(max-width:480px){.vote{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:#102027;line-height:1.4}
+label.f small{font-weight:400;color:#6b6b6b;font-size:14px}
+.f select,.f input,.f textarea{border:1px solid #d8d8d8;background:#fff;border-radius:8px;padding:0 16px;font-size:16px;font-weight:400;height:56px;width:100%}
+.f textarea{padding:14px 16px;min-height:120px;height:auto;resize:vertical}
+details{border:1px solid #d8d8d8;border-radius:16px;padding:16px 20px}
+summary{cursor:pointer;font-weight:500;font-size:15px;color:#102027}
+.contact{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.cb{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.5}.cb input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#3F9DE4}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.err{margin:0;color:#d63637;font-weight:500;font-size:15px}
+.primary{cursor:pointer;align-self:flex-start;min-height:60px;padding:16px 40px;border:1px solid #3F9DE4;border-radius:32px;background:#3F9DE4;color:#fff;font-size:19px;font-weight:600;line-height:1.3}
+.primary:disabled{opacity:.6;cursor:wait}
+.hint-box{border:2px dashed #d8d8d8;border-radius:24px;padding:36px;text-align:center;color:#6b6b6b;font-size:17px}
+.thanks{align-items:center;text-align:center;padding:56px 32px;gap:12px}
+.thanks .ok{width:72px;height:72px;border-radius:50%;background:#3F9DE4;color:#fff;display:grid;place-items:center}
+.secondary{cursor:pointer;margin-top:10px;min-height:52px;padding:12px 28px;border-radius:32px;border:1px solid #3F9DE4;background:#fff;font-weight:500;font-size:16px;color:#102027}
+footer{background:#102027;color:#d8d8d8}footer .wrap{padding-top:32px;padding-bottom:32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="wordmark">on<span>Office</span></span><span class="divider"></span><span style="font-weight:500;color:#102027">Release-Feedback 2026</span></div>
+  <a class="pill-link" href="https://onoffice.com/blog/release/" target="_blank" rel="noopener">Alle Release-Beiträge
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div class="hero-main">
+    <span class="badge">Ihre Meinung zählt</span>
+    <h1>Wie gefallen Ihnen unsere Neuerungen?</h1>
+    <p>Bewerten Sie die Funktionen aus den onOffice-Releases 2026. Ihr Feedback landet direkt beim zuständigen Team – vom Produktmanagement bis zum Support.</p>
+    <ol class="steps" aria-label="So funktioniert es">
+      <li id="st1" class="done"><span>1</span>Monat wählen</li>
+      <li id="st2" class="active"><span>2</span>Neuerung wählen</li>
+      <li id="st3"><span>3</span>Bewerten</li>
+    </ol>
+  </div>
+  <div class="sum" aria-hidden="true">
+    <div class="sum-head"><span id="sumMonth">Dezember</span><small>Release 2026</small></div>
+    <div class="sum-body">
+      <span class="label">Schwerpunkt</span>
+      <span class="sum-topic" id="sumTopic"></span>
+      <div class="sum-pick"><span class="label" style="display:block">Ihre Auswahl</span><span id="sumPick">Noch keine Neuerung gewählt</span></div>
+    </div>
+  </div>
+</div></section>
+
+<main class="wrap">
+  <section aria-labelledby="s1">
+    <div class="sec-head"><span class="num">1</span><h2 id="s1">Welcher Release?</h2></div>
+    <div class="months" id="months"></div>
+  </section>
+
+  <section class="card" aria-labelledby="s2">
+    <div class="rel-head">
+      <div class="sec-head" style="align-items:flex-start"><span class="num" style="margin-top:4px">2</span>
+        <div><h2 id="s2">Release Dezember 2026</h2><p class="muted" id="relTopic"></p></div></div>
+      <a class="pill-link" id="relLink" href="#" target="_blank" rel="noopener">Release-Beitrag lesen
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+    </div>
+    <p style="margin:0">Wählen Sie die Neuerung, zu der Sie etwas sagen möchten.</p>
+    <div><button type="button" class="chip all" id="general" aria-pressed="false">Zum Release allgemein</button></div>
+    <div class="areas" id="areas"></div>
+  </section>
+
+  <div class="hint-box" id="pickHint"><b style="color:#102027;font-weight:500">Schritt 3:</b> Wählen Sie oben eine Neuerung – dann öffnet sich hier der Rückmeldebogen.</div>
+
+  <form class="card form" id="form" hidden novalidate>
+    <div class="form-side">
+      <div class="sec-head"><span class="num">3</span><h2>Ihr Feedback</h2></div>
+      <div class="target"><span class="label">Sie bewerten</span><b id="tFeature"></b><span class="muted" style="font-size:14px" id="tRelease"></span></div>
+      <p class="muted" style="font-size:15px">Wir leiten Ihre Rückmeldung automatisch an das passende Team weiter: Produktmanagement, Support, Marketing, Marketplace oder API-Entwicklung.</p>
+    </div>
+    <div class="form-main">
+      <div class="vote" role="group" aria-label="Bewertung">
+        <button type="button" class="up" data-v="up" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>Gefällt mir</button>
+        <button type="button" class="down" data-v="down" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>Gefällt mir nicht</button>
+      </div>
+      <label class="f">Worum geht es?
+        <select id="kind"><option value="wunsch">Verbesserungsvorschlag</option><option value="bug">Etwas funktioniert nicht</option><option value="lob">Lob</option><option value="komm">Neuerung ist mir unklar</option><option value="sonst">Sonstiges</option></select></label>
+      <label class="f">Kommentar <small>optional</small>
+        <textarea id="comment" maxlength="2000" placeholder="Was gefällt Ihnen, was fehlt, was stört?"></textarea></label>
+      <details>
+        <summary>Dürfen wir uns bei Ihnen melden? <small style="font-weight:400;color:#6b6b6b">optional</small></summary>
+        <div class="contact">
+          <div class="two">
+            <label class="f">Name<input id="name" autocomplete="name" maxlength="200"></label>
+            <label class="f">Firma / Kundennummer<input id="customer" autocomplete="organization" maxlength="200"></label>
+          </div>
+          <label class="f">E-Mail oder Telefon<input id="reach" autocomplete="email" maxlength="200"></label>
+          <label class="cb"><input type="checkbox" id="callback">Ja, bitte kontaktieren Sie mich zu meinem Feedback.</label>
+        </div>
+      </details>
+      <div class="hp" aria-hidden="true"><label>Website<input id="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="err" id="err" role="status" hidden></p>
+      <button type="submit" class="primary" id="send">Feedback senden</button>
+    </div>
+  </form>
+
+  <section class="card thanks" id="thanks" hidden>
+    <span class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+    <h2>Danke für Ihr Feedback!</h2>
+    <p class="muted" style="max-width:46ch">Es ist beim zuständigen Team angekommen. Wenn Sie einen Rückruf gewünscht haben, melden wir uns bei Ihnen.</p>
+    <button type="button" class="secondary" id="again">Weitere Neuerung bewerten</button>
+  </section>
+</main>
+
+<footer><div class="wrap"><span><span style="color:#fff;font-weight:500">onOffice</span> · Release-Feedback 2026</span><span>Kontaktdaten sind freiwillig und werden nur für Rückfragen zu Ihrem Feedback genutzt.</span></div></footer>
+
+<script>
+const API = "https://mlbkasyuumydcenkxlaa.supabase.co/functions/v1/feedback";
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let R = [], month = 12, pick = null, vote = null;
+
+function renderMonths() {
+  $("#months").innerHTML = R.map((r) => `<button type="button" class="tile" data-m="${r.month}" aria-pressed="${r.month === month}">
+    <img src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()"><span class="shade"></span>
+    <span class="no">${String(r.month).padStart(2, "0")}/26</span>
+    <span class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+    <span class="txt"><span class="m">${esc(r.name)}</span><span class="t">${esc(r.topic)}</span></span></button>`).join("");
+  document.querySelectorAll(".tile").forEach((b) => (b.onclick = () => { month = +b.dataset.m; pick = null; reset(); render(); }));
+}
+function renderRelease() {
+  const r = R.find((x) => x.month === month);
+  $("#s2").textContent = `Release ${r.name} 2026`;
+  $("#relTopic").textContent = `Schwerpunkt: ${r.topic}`;
+  $("#relLink").href = r.url;
+  $("#general").setAttribute("aria-pressed", String(!!pick && pick.feature === ""));
+  $("#areas").innerHTML = r.areas.map((a, ai) => `<div class="area"><h3>${esc(a.area)}</h3><div class="chips">${
+    a.items.map((it, ii) => `<button type="button" class="chip" data-a="${ai}" data-i="${ii}" aria-pressed="${!!pick && pick.area === a.area && pick.feature === it}">${esc(it)}</button>`).join("")
+  }</div></div>`).join("");
+  document.querySelectorAll("#areas .chip").forEach((b) => (b.onclick = () => {
+    const a = r.areas[+b.dataset.a]; pick = { area: a.area, feature: a.items[+b.dataset.i] }; reset(); render();
+    $("#form").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  $("#sumMonth").textContent = r.name; $("#sumTopic").textContent = r.topic;
+  $("#sumPick").textContent = pick ? (pick.feature || "Release allgemein") : "Noch keine Neuerung gewählt";
+  $("#tFeature").textContent = pick ? (pick.feature || "Release allgemein") : "";
+  $("#tRelease").textContent = `Release ${r.name} 2026`;
+}
+function render() {
+  document.querySelectorAll(".tile").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.m === month)));
+  renderRelease();
+  const sent = !$("#thanks").hidden;
+  $("#form").hidden = !pick || sent; $("#pickHint").hidden = !!pick || sent;
+  $("#st2").className = pick ? "done" : "active"; $("#st3").className = pick ? "active" : "";
+}
+function setVote(v) { vote = v; document.querySelectorAll(".vote button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === vote))); }
+function showErr(t) { $("#err").textContent = t; $("#err").hidden = !t; }
+function reset() { setVote(null); showErr(""); $("#thanks").hidden = true; }
+$("#general").onclick = () => { pick = { area: "", feature: "" }; reset(); render(); $("#form").scrollIntoView({ behavior: "smooth", block: "start" }); };
+document.querySelectorAll(".vote button").forEach((b) => (b.onclick = () => { setVote(vote === b.dataset.v ? null : b.dataset.v); showErr(""); }));
+$("#again").onclick = () => { pick = null; reset(); render(); $("#s2").scrollIntoView({ behavior: "smooth", block: "start" }); };
+$("#form").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!vote) return showErr("Bitte wählen Sie zuerst „Gefällt mir“ oder „Gefällt mir nicht“.");
+  const btn = $("#send"); btn.disabled = true; btn.textContent = "Wird gesendet …"; showErr("");
+  try {
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      month, area: pick.area, feature: pick.feature, vote, kind: $("#kind").value, comment: $("#comment").value,
+      name: $("#name").value, customer: $("#customer").value, reach: $("#reach").value, callback: $("#callback").checked, website: $("#website").value,
+    }) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok) throw new Error(out.detail || out.error || res.status);
+    $("#comment").value = ""; $("#callback").checked = false;
+    $("#thanks").hidden = false; $("#form").hidden = true; $("#thanks").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (err) {
+    console.error(err); showErr("Das hat leider nicht geklappt. Bitte versuchen Sie es erneut.");
+  } finally { btn.disabled = false; btn.textContent = "Feedback senden"; }
+};
+fetch("releases.json").then((r) => r.json()).then((d) => { R = d; renderMonths(); render(); })
+  .catch(() => { $("#months").innerHTML = '<p class="muted">Die Releases konnten nicht geladen werden. Bitte laden Sie die Seite neu.</p>'; });
+</script>
+</body>
+</html>
