@@ -84,7 +84,7 @@ footer{background:#102027;color:#d8d8d8}footer .wrap{padding-top:28px;padding-bo
 </div></section>
 
 <main class="wrap">
-  <form class="gate" id="gate">
+  <form class="gate" id="gate" hidden>
     <h2>Zugang zur internen Auswertung</h2>
     <p class="note">Diese Ansicht zeigt Kundenkommentare und Kontaktdaten. Bitte den Zugangscode eingeben.</p>
     <input id="code" type="password" autocomplete="off" placeholder="Zugangscode" aria-label="Zugangscode">
@@ -113,7 +113,7 @@ const DEPTS = [["Produktmanagement", "#3F9DE4"], ["Support", "#d63637"], ["Marke
 const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let tasks = [], key = sessionStorage.getItem("rfKey") || "", timer = null;
+let tasks = [], key = "RF-9CA4FD", timer = null;
 
 function parse(t) {
   const lines = String(t.Aufgabe || "").split("\n"), f = {};
