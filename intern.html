@@ -64,6 +64,11 @@ main.wrap{padding-top:28px;padding-bottom:64px;display:flex;flex-direction:colum
 footer{background:#102027;color:#d8d8d8}footer .wrap{padding-top:28px;padding-bottom:28px;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 #app{display:flex;flex-direction:column;gap:18px}
 [data-copy]{white-space:nowrap}
+.t-count{background:#102027;color:#fff}
+.entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.entries li{display:flex;gap:10px}
+.vd{width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none}.vd.up{background:#3F9DE4}.vd.down{background:#d63637}
+.who{font-size:13px;color:#6b6b6b}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -115,45 +120,61 @@ const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let tasks = [], key = "RF-9CA4FD", timer = null;
 
-function parse(t) {
-  const lines = String(t.Aufgabe || "").split("\n"), f = {};
-  let i = 0;
+const BUNDLE = /^\[(\d+)× Feedback: (\d+) gut, (\d+) schlecht\] (.*)$/;
+function fields(lines) {
+  const f = {}; let i = 0;
   for (; i < lines.length; i++) { if (lines[i] === "Kommentar:") break; const m = lines[i].match(/^([^:]+):\s?(.*)$/); if (m) f[m[1].trim()] = m[2].trim(); }
   const c = []; for (i++; i < lines.length && lines[i] !== ""; i++) c.push(lines[i]);
   for (; i < lines.length; i++) { const m = lines[i].match(/^([^:]+):\s?(.*)$/); if (m) f[m[1].trim()] = m[2].trim(); }
-  const done = String(t.erledigt) === "1" || /erledigt|abgebrochen/i.test(String(t.Status));
-  return {
-    id: t.id, group: t.Verantwortung || "", date: t.Eintragsdatum || "", status: t.Status || "", done,
-    prio: Number(t.Prio) || 3, vote: /nicht/i.test(f["Bewertung"] || "") ? "down" : "up", kind: f["Art"] || "",
-    release: f["Release"] || "", area: f["Bereich"] && f["Bereich"] !== "-" ? f["Bereich"] : "", feature: f["Neuerung"] || "",
-    comment: c.join("\n"), name: f["Name"] !== "-" ? f["Name"] || "" : "", customer: f["Firma / Kundennummer"] !== "-" ? f["Firma / Kundennummer"] || "" : "",
-    reach: f["E-Mail / Telefon"] !== "-" ? f["E-Mail / Telefon"] || "" : "", callback: /ja/i.test(f["Rückruf gewünscht"] || ""),
-  };
+  return { f, comment: c.join("\n") };
 }
-const fmtDate = (d) => { const m = String(d).match(/(\d{4})-(\d{2})-(\d{2})\s?(\d{2}):(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr` : d; };
+const clean = (v) => (v && v !== "-" ? v : "");
+function toEntry(f, comment, date) {
+  return { vote: /nicht/i.test(f["Bewertung"] || "") ? "down" : "up", kind: f["Art"] || "", comment: comment === "(kein Kommentar)" ? "" : comment,
+    name: clean(f["Name"]), customer: clean(f["Firma / Kundennummer"]), reach: clean(f["E-Mail / Telefon"]), callback: /ja/i.test(f["Rückruf gewünscht"] || ""), date };
+}
+function parse(t) {
+  const text = String(t.Aufgabe || ""), done = String(t.erledigt) === "1" || /erledigt|abgebrochen/i.test(String(t.Status));
+  const base = { id: t.id, group: t.Verantwortung || "", date: t.Eintragsdatum || "", status: t.Status || "", done, prio: Number(t.Prio) || 3 };
+  if (BUNDLE.test(String(t.Betreff || ""))) {
+    const parts = text.split(/^--- Feedback \d+ · (.+) ---$/m);
+    const head = fields(parts[0].split("\n")).f, entries = [];
+    for (let k = 1; k < parts.length; k += 2) { const { f, comment } = fields(parts[k + 1].replace(/^\n/, "").split("\n")); entries.push(toEntry(f, comment, parts[k])); }
+    return { ...base, feature: head["Neuerung"] || "", release: head["Release"] || "", area: clean(head["Bereich"]), entries: entries.reverse() };
+  }
+  const { f, comment } = fields(text.split("\n"));
+  return { ...base, feature: f["Neuerung"] || "", release: f["Release"] || "", area: clean(f["Bereich"]), entries: [toEntry(f, comment, fmtDate(t.Eintragsdatum))] };
+}
+const fmtDate = (d) => { const m = String(d).match(/(\d{4})-(\d{2})-(\d{2})\s?(\d{2}):(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}` : d; };
+const who = (e) => [e.name, e.customer, e.reach].filter(Boolean).join(", ") || "anonym";
 
 function render() {
   const fs = $("#fStatus").value, fr = $("#fRel").value, fc = $("#fCb").checked;
-  const ok = (x) => (fs === "all" || (fs === "open" ? !x.done : x.done)) && (!fr || x.release === fr) && (!fc || x.callback);
-  const vis = tasks.filter(ok);
-  $("#kTotal").textContent = vis.length;
+  const ok = (x) => (fs === "all" || (fs === "open" ? !x.done : x.done)) && (!fr || x.release === fr) && (!fc || x.entries.some((e) => e.callback));
+  const vis = tasks.filter(ok), all = vis.flatMap((x) => x.entries);
+  $("#kTotal").textContent = all.length;
   $("#kOpen").textContent = vis.filter((x) => !x.done).length;
-  $("#kCb").textContent = vis.filter((x) => x.callback).length;
-  $("#kPos").textContent = vis.length ? Math.round(vis.filter((x) => x.vote === "up").length / vis.length * 100) + " %" : "–";
+  $("#kCb").textContent = all.filter((e) => e.callback).length;
+  $("#kPos").textContent = all.length ? Math.round(all.filter((e) => e.vote === "up").length / all.length * 100) + " %" : "–";
   $("#boxes").innerHTML = DEPTS.map(([name, color]) => {
-    const list = vis.filter((x) => x.group === name);
+    const list = vis.filter((x) => x.group === name), n = list.reduce((a, x) => a + x.entries.length, 0);
     return `<section class="box"><div class="box-head"><h2><span class="sw" style="background:${color}"></span>${esc(name)}</h2>
-      <span style="display:flex;gap:8px;align-items:center"><span class="cnt">${list.length}</span>${list.length ? `<button class="btn" type="button" data-copy="${esc(name)}" style="min-height:36px;padding:4px 14px;font-size:13px">Als Text kopieren</button>` : ""}</span></div>
-      ${list.length ? list.map((x) => `<article class="fb">
-        <div class="tags"><span class="tag ${x.vote === "up" ? "t-up" : "t-down"}">${x.vote === "up" ? "Gefällt" : "Gefällt nicht"}</span><span class="tag t-kind">${esc(x.kind)}</span>${x.callback ? '<span class="tag t-cb">Rückruf gewünscht</span>' : ""}${x.prio <= 2 ? '<span class="tag t-hi">Priorität hoch</span>' : ""}${x.done ? '<span class="tag t-done">Erledigt</span>' : ""}</div>
+      <span style="display:flex;gap:8px;align-items:center"><span class="cnt">${n}</span>${list.length ? `<button class="btn" type="button" data-copy="${esc(name)}" style="min-height:36px;padding:4px 14px;font-size:13px">Als Text kopieren</button>` : ""}</span></div>
+      ${list.length ? list.map((x) => {
+        const up = x.entries.filter((e) => e.vote === "up").length, down = x.entries.length - up, cb = x.entries.some((e) => e.callback);
+        const kinds = [...new Set(x.entries.map((e) => e.kind))];
+        const shown = x.entries.slice(0, 3), more = x.entries.length - shown.length;
+        return `<article class="fb">
+        <div class="tags">${x.entries.length > 1 ? `<span class="tag t-count">${x.entries.length}× Feedback</span>` : ""}${up ? `<span class="tag t-up">${up} gut</span>` : ""}${down ? `<span class="tag t-down">${down} schlecht</span>` : ""}${kinds.map((k) => `<span class="tag t-kind">${esc(k)}</span>`).join("")}${cb ? '<span class="tag t-cb">Rückruf gewünscht</span>' : ""}${x.prio <= 2 ? '<span class="tag t-hi">Priorität hoch</span>' : ""}${x.done ? '<span class="tag t-done">Erledigt</span>' : ""}</div>
         <div class="feat">${esc(x.feature)} <span>· ${esc(x.release)}${x.area ? " · " + esc(x.area) : ""}</span></div>
-        <p class="comment">${esc(x.comment)}</p>
-        <div class="meta"><span>${esc([x.name, x.customer].filter(Boolean).join(", ") || "anonym")}${x.reach ? " · " + esc(x.reach) : ""}</span><span>Aufgabe Nr. ${esc(x.id)} · ${esc(x.status)} · ${esc(fmtDate(x.date))}</span></div>
-      </article>`).join("") : '<p class="empty">Keine Rückmeldungen.</p>'}</section>`;
+        <ul class="entries">${shown.map((e) => `<li><span class="vd ${e.vote}" aria-label="${e.vote === "up" ? "Gefällt" : "Gefällt nicht"}"></span><div><p class="comment">${esc(e.comment || "(kein Kommentar)")}</p><span class="who">${esc(who(e))}${e.callback ? " · Rückruf gewünscht" : ""} · ${esc(e.date)}</span></div></li>`).join("")}</ul>
+        ${more ? `<span class="who">+ ${more} weitere Rückmeldung${more > 1 ? "en" : ""} in der Aufgabe</span>` : ""}
+        <div class="meta"><span>Aufgabe Nr. ${esc(x.id)} in onOffice</span><span>${esc(x.status)}</span></div>
+      </article>`; }).join("") : '<p class="empty">Keine Rückmeldungen.</p>'}</section>`;
   }).join("");
   document.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => {
     const n = b.dataset.copy, list = vis.filter((x) => x.group === n);
-    const txt = `Release-Feedback für ${n} (${list.length})\n\n` + list.map((x) => `• ${x.feature} – ${x.release}\n  ${x.vote === "up" ? "Gefällt" : "Gefällt nicht"} · ${x.kind}${x.callback ? " · Rückruf gewünscht" : ""}\n  ${x.comment}\n  ${[x.name, x.customer, x.reach].filter(Boolean).join(", ") || "anonym"} · Aufgabe Nr. ${x.id}`).join("\n\n");
+    const txt = `Release-Feedback für ${n}\n\n` + list.map((x) => `• ${x.feature} – ${x.release} (${x.entries.length}× Feedback, Aufgabe Nr. ${x.id})\n` + x.entries.map((e) => `  - ${e.vote === "up" ? "Gefällt" : "Gefällt nicht"} · ${e.kind}${e.callback ? " · Rückruf gewünscht" : ""}: ${e.comment || "(kein Kommentar)"} (${who(e)})`).join("\n")).join("\n\n");
     try { await navigator.clipboard.writeText(txt); b.textContent = "Kopiert"; } catch { b.textContent = "Nicht möglich"; }
     setTimeout(() => (b.textContent = "Als Text kopieren"), 2000);
   }));
