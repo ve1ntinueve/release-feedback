@@ -63,7 +63,6 @@ main.wrap{padding-top:28px;padding-bottom:64px;display:flex;flex-direction:colum
 .note{font-size:14px;color:#6b6b6b;margin:0}
 footer{background:#102027;color:#d8d8d8}footer .wrap{padding-top:28px;padding-bottom:28px;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 #app{display:flex;flex-direction:column;gap:18px}
-[data-copy]{white-space:nowrap}
 .t-count{background:#102027;color:#fff}
 .entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .entries li{display:flex;gap:10px}
@@ -159,7 +158,7 @@ function render() {
   $("#boxes").innerHTML = DEPTS.map(([name, color]) => {
     const list = vis.filter((x) => x.group === name), n = list.reduce((a, x) => a + x.entries.length, 0);
     return `<section class="box"><div class="box-head"><h2><span class="sw" style="background:${color}"></span>${esc(name)}</h2>
-      <span style="display:flex;gap:8px;align-items:center"><span class="cnt">${n}</span>${list.length ? `<button class="btn" type="button" data-copy="${esc(name)}" style="min-height:36px;padding:4px 14px;font-size:13px">Als Text kopieren</button>` : ""}</span></div>
+      <span style="display:flex;gap:8px;align-items:center"><span class="cnt">${n}</span></span></div>
       ${list.length ? list.map((x) => {
         const up = x.entries.filter((e) => e.vote === "up").length, down = x.entries.length - up, cb = x.entries.some((e) => e.callback);
         const kinds = [...new Set(x.entries.map((e) => e.kind))];
@@ -172,12 +171,7 @@ function render() {
         <div class="meta"><span>Aufgabe Nr. ${esc(x.id)} in onOffice</span><span>${esc(x.status)}</span></div>
       </article>`; }).join("") : '<p class="empty">Keine Rückmeldungen.</p>'}</section>`;
   }).join("");
-  document.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => {
-    const n = b.dataset.copy, list = vis.filter((x) => x.group === n);
-    const txt = `Release-Feedback für ${n}\n\n` + list.map((x) => `• ${x.feature} – ${x.release} (${x.entries.length}× Feedback, Aufgabe Nr. ${x.id})\n` + x.entries.map((e) => `  - ${e.vote === "up" ? "Gefällt" : "Gefällt nicht"} · ${e.kind}${e.callback ? " · Rückruf gewünscht" : ""}: ${e.comment || "(kein Kommentar)"} (${who(e)})`).join("\n")).join("\n\n");
-    try { await navigator.clipboard.writeText(txt); b.textContent = "Kopiert"; } catch { b.textContent = "Nicht möglich"; }
-    setTimeout(() => (b.textContent = "Als Text kopieren"), 2000);
-  }));
+
 }
 
 async function load() {
