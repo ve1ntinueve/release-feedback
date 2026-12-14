@@ -191,7 +191,9 @@ footer{background:#102027;color:#d8d8d8}footer .wrap{padding-top:32px;padding-bo
 const API = "https://mlbkasyuumydcenkxlaa.supabase.co/functions/v1/feedback";
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let R = [], month = 12, pick = null, vote = null;
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.scrollTo(0, 0);
+let R = [], month = new Date().getMonth() + 1, pick = null, vote = null;
 
 function renderMonths() {
   $("#months").innerHTML = R.map((r) => `<button type="button" class="tile" data-m="${r.month}" aria-pressed="${r.month === month}">
@@ -249,15 +251,7 @@ $("#form").onsubmit = async (e) => {
     console.error(err); showErr("Das hat leider nicht geklappt. Bitte versuchen Sie es erneut.");
   } finally { btn.disabled = false; btn.textContent = "Feedback senden"; }
 };
-function deepLink() {
-  const q = new URLSearchParams(location.search), m = Number(q.get("monat")), f = (q.get("neuerung") || "").trim().toLowerCase();
-  if (m >= 1 && m <= 12) month = m;
-  if (!f) return;
-  if (f === "allgemein") { pick = { area: "", feature: "" }; return; }
-  const r = R.find((x) => x.month === month);
-  for (const a of r.areas) { const it = a.items.find((i) => i.toLowerCase() === f); if (it) { pick = { area: a.area, feature: it }; return; } }
-}
-fetch("releases.json").then((r) => r.json()).then((d) => { R = d; deepLink(); renderMonths(); render(); if (pick) setTimeout(() => $("#form").scrollIntoView({ behavior: "smooth", block: "start" }), 400); })
+fetch("releases.json").then((r) => r.json()).then((d) => { R = d; renderMonths(); render(); })
   .catch(() => { $("#months").innerHTML = '<p class="muted">Die Releases konnten nicht geladen werden. Bitte laden Sie die Seite neu.</p>'; });
 </script>
 </body>
